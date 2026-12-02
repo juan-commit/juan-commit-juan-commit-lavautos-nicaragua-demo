@@ -2,4 +2,6 @@
 
 Demo promocional de lavado vehicular y limpieza de muebles en Managua.
 
-GitHub Pages usa `/docs` en la rama `main`. Para probar el panel de agenda local, ejecutá `Iniciar-demo.cmd` y consultá `LEEME.md`.
+GitHub Pages publica `/docs` desde `main`. En el acceso administrador en línea, probá `admin` / `demo-lavautos`. La sesión es de demostración y las citas se guardan en el navegador. Usá datos ficticios. Los mensajes se preparan para copiar.
+
+Para probar el servidor local, ejecutá `Iniciar-demo.cmd` y consultá `LEEME.md`.

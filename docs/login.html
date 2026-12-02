@@ -1,0 +1,22 @@
+<!doctype html><html lang="es-NI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acceso administrador | Lavautos Nicaragua</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font:16px system-ui;color:#081d3b;background:linear-gradient(125deg,#081d3b,#0c528f)}main{width:min(100%,410px);border-radius:19px;background:white;padding:27px;box-shadow:0 18px 60px #081d3b88}h1{font-size:1.7rem;margin:18px 0}a{color:#075bb6}label{display:grid;gap:5px;margin:14px 0;font-weight:700}input,button{font:inherit;padding:10px;border-radius:8px}input{border:1px solid #b7cbe0}button{border:none;background:#14b7e6;color:#081d3b;font-weight:800;cursor:pointer;width:100%}p{color:#45627e;font-size:.9rem}#estado{color:#a11c29}</style><main><a href="index.html">← Volver a Lavautos Nicaragua</a><h1>Acceso administrador</h1><form action="/login" method="post"><p id="modoDemo" hidden>Acceso de prueba. Usá datos ficticios para probar la agenda.</p><label>Usuario<input name="usuario" autocomplete="username" required maxlength="80"></label><label>Contraseña<input type="password" name="clave" autocomplete="current-password" required maxlength="150"></label><button>Iniciar sesión</button><p id="estado" role="alert"></p></form><p>Para probar la demo, usá <strong>admin</strong> y <strong>demo-lavautos</strong>.</p></main><script>document.getElementById('estado').textContent=location.protocol==='file:'?'Iniciá el servidor local para entrar al panel.':new URLSearchParams(location.search).has('error')?'Usuario o contraseña incorrectos.':'';
+if (location.hostname.endsWith('.github.io')) {
+  const form = document.querySelector('form');
+  const estado = document.getElementById('estado');
+  document.getElementById('modoDemo').hidden = false;
+  form.addEventListener('submit', evento => {
+    evento.preventDefault();
+    const { usuario, clave } = form.elements;
+    if (usuario.value.trim() !== 'admin' || clave.value !== 'demo-lavautos') {
+      estado.textContent = 'Usuario o contraseña de prueba incorrectos.';
+      clave.focus();
+      return;
+    }
+    try {
+      sessionStorage.setItem('lavautos-panel-demo', 'activa');
+      location.replace('admin.html');
+    } catch {
+      estado.textContent = 'Habilitá el almacenamiento del navegador para entrar a la demo.';
+    }
+  });
+}
+</script></html>
