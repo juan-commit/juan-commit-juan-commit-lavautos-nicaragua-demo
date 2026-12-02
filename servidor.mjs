@@ -9,6 +9,7 @@ const sessions = new Map();
 const duration = 4 * 60 * 60 * 1000;
 const cookie = 'lavautos_demo_session';
 const files = new Map([
+  ['/propuesta-lavautos-nicaragua.pdf', ['propuesta-lavautos-nicaragua.pdf','application/pdf']],
   ['/', ['index.html','text/html; charset=utf-8']],
   ['/index.html', ['index.html','text/html; charset=utf-8']],
   ['/login.html', ['login.html','text/html; charset=utf-8']],
