@@ -1,0 +1,120 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agenda | Lavautos Nicaragua</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6fc;color:#081d3b;font:16px system-ui,sans-serif}header{background:#081d3b;color:white;padding:18px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:4px solid #14b7e6}.brand{display:flex;gap:12px;align-items:center;font-weight:850;letter-spacing:.03em}.drop{display:grid;place-items:center;background:#14b7e6;color:#081d3b;width:38px;height:38px;border-radius:12px;font-size:21px}header small{color:#9dddf6}main{max-width:1220px;margin:auto;padding:32px 24px}.hero{background:linear-gradient(110deg,#081d3b,#104b86 72%,#0879ea);border-radius:22px;color:white;padding:27px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px}.hero p{margin:8px 0 0;color:#d0e8ff}h1{font-size:clamp(26px,5vw,42px);margin:0;letter-spacing:-.045em}button,select,input{font:inherit}button{cursor:pointer;font-weight:750;border:none;border-radius:10px;padding:10px 14px;background:#e7f1ff;color:#08396c}button.primary{background:#14b7e6;color:#081d3b}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #0879ea;outline-offset:2px}.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:24px 0 15px}label{display:grid;gap:6px;font-weight:700;font-size:.86rem}input,select{border:1px solid #c6d6e7;border-radius:9px;padding:9px 11px;color:#081d3b;background:#fff;min-width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 25px}.stat{background:white;padding:14px 18px;border:1px solid #dce7f3;border-radius:14px;color:#36536f}.stat b{display:block;font-size:25px;color:#081d3b}h2{margin:0;font-size:22px}.zone{background:white;border:1px solid #dce7f3;border-radius:15px;margin-top:14px;overflow:hidden}.zone h3{margin:0;padding:13px 17px;background:#eaf5ff;font-size:15px;color:#104b86}.row{display:grid;grid-template-columns:70px minmax(145px,1fr) minmax(110px,.7fr) auto;align-items:center;gap:14px;padding:14px 17px;border-top:1px solid #edf2f9}.row small{display:block;color:#526984;margin-top:3px}.badge{display:inline-block;border-radius:20px;padding:5px 9px;font-size:.77rem;font-weight:750;background:#dff6ee;color:#135849}.pending{background:#fff0ba;color:#614700}.actions{display:flex;flex-wrap:wrap;gap:6px}.actions button{font-size:.8rem}.muted{color:#526984;font-size:.87rem}dialog{border:0;border-radius:17px;padding:23px;width:min(92vw,530px);color:#081d3b;box-shadow:0 20px 90px #081d3b55}dialog::backdrop{background:#081d3baa}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}textarea{width:100%;min-height:130px;padding:10px;font:inherit;border:1px solid #c6d6e7;border-radius:8px}#feedback{min-height:1.4em} @media(max-width:670px){main{padding:20px 13px}.hero{align-items:start;flex-direction:column;padding:21px}.row{grid-template-columns:55px 1fr}.row>div:nth-child(3),.actions{grid-column:2}.stat{padding:10px;font-size:.8rem}}
+</style><header><div class="brand"><span class="drop" aria-hidden="true">◈</span>LAVAUTOS NICARAGUA</div><small>Panel de administración</small><nav aria-label="Administración"><a style="color:white;margin-right:16px" href="index.html">Ver landing</a><form action="/logout" method="post" style="display:inline"><button type="submit">Cerrar sesión</button></form></nav></header>
+<main><section class="hero"><div><h1>Agenda por zona</h1><p>Organizá visitas, confirmá citas y prepará recordatorios.</p></div><button class="primary" id="nuevo">+ Nueva cita</button></section>
+<div class="toolbar"><label>Fecha<input id="fecha" type="date"></label><label>Zona<select id="zona"><option value="">Todas las zonas</option></select></label><button id="manana">Ver mañana</button></div>
+<div id="stats" class="stats" aria-live="polite"></div><h2>Citas del día</h2><div id="lista"></div><p class="muted">Zonas de ejemplo. Las citas se guardan en este navegador.</p><p id="feedback" role="status"></p></main>
+<dialog id="alta"><form id="form"><h2>Nueva cita</h2><div class="fields"><label>Cliente<input name="cliente" required maxlength="70"></label><label>Barrio o referencia<input name="barrio" required maxlength="90"></label><label>Servicio<select name="servicio" id="servicioAlta" required></select></label><label>Zona<select name="zona" id="zonaAlta"></select></label><label>Fecha<input type="date" name="fecha" required></label><label>Hora<input type="time" name="hora" required></label></div><div class="foot"><button type="button" id="cancelar">Cancelar</button><button class="primary">Guardar cita</button></div></form></dialog>
+<dialog id="mensaje"><h2 id="tipo"></h2><p class="muted">Mensaje de ejemplo para WhatsApp</p><textarea id="texto" readonly aria-label="Mensaje de WhatsApp"></textarea><p id="copiaEstado" role="status"></p><div class="foot"><button id="cerrar">Cerrar</button><button class="primary" id="copiar">Copiar mensaje</button></div></dialog>
+<script src="servicios.js"></script><script>
+for(const [grupo, servicios] of Object.entries(CATALOGO)){
+  const opciones=document.createElement("optgroup");
+  opciones.label=grupo==="vehiculos"?"Vehículos":"Muebles y textiles";
+  for(const servicio of servicios) opciones.append(new Option(servicio));
+  document.getElementById("servicioAlta").append(opciones);
+}
+const el=id=>document.getElementById(id);
+const zonas=['Oriente','Centro','Sur'];
+function fechaManagua(dias=0){
+  const fecha=new Date();
+  fecha.setUTCDate(fecha.getUTCDate()+dias);
+  return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Managua'}).format(fecha);
+}
+const hoy=fechaManagua();
+const manana=fechaManagua(1);
+const ejemplos=[
+ ['Oriente','Bello Horizonte','09:00','Andrea M.','Lavado premium',true,hoy],
+ ['Oriente','Colonia Primero de Mayo','10:30','Carlos R.','Limpieza profunda',false,hoy],
+ ['Centro','Bolonia','11:00','Gabriela P.','Pulido de vidrios',true,hoy],
+ ['Sur','Villa Fontana','14:00','Luis G.','Limpieza de sofá',false,hoy],
+ ['Sur','Villa Fontana','10:00','María S.','Limpieza de alfombra',true,manana]
+].map(([zona,barrio,hora,cliente,servicio,confirmada,fecha],id)=>({zona,barrio,hora,cliente,servicio,confirmada,fecha,id}));
+const clave='lavautos-demo-citas-v1';
+let citas=ejemplos;
+try {const previas=JSON.parse(localStorage.getItem(clave));if(Array.isArray(previas)) citas=previas;} catch {}
+function guardar(){
+  try {localStorage.setItem(clave,JSON.stringify(citas));}
+  catch {el('feedback').textContent='El navegador bloqueó el almacenamiento. Los cambios duran mientras la página esté abierta.';}
+}
+function agregar(padre,tag,texto,clase){
+  const nodo=document.createElement(tag);
+  nodo.textContent=texto;
+  if(clase) nodo.className=clase;
+  padre.append(nodo);
+  return nodo;
+}
+function mostrarMensaje(cita,recordatorio){
+  el('tipo').textContent=recordatorio?'Recordatorio de cita':'Confirmación de cita';
+  const fecha=new Intl.DateTimeFormat('es-NI',{dateStyle:'long',timeZone:'UTC'}).format(new Date(cita.fecha+'T12:00:00Z'));
+  el('texto').value='Hola, '+cita.cliente+'. Te saluda Lavautos Nicaragua. '+(recordatorio?'Te recordamos tu cita':'Tu cita está confirmada')+' para '+cita.servicio+' el '+fecha+' a las '+cita.hora+' en '+cita.barrio+' ('+cita.zona+'). Si necesitás cambiarla, escribinos por aquí.';
+  el('copiaEstado').textContent='';
+  el('mensaje').showModal();
+}
+function render(){
+  const lista=el('lista'),stats=el('stats');
+  lista.replaceChildren();
+  stats.replaceChildren();
+  const visibles=citas.filter(c=>c.fecha===el('fecha').value&&(!el('zona').value||c.zona===el('zona').value));
+  const confirmadas=visibles.filter(c=>c.confirmada).length;
+  for(const [nombre,total] of [['Citas',visibles.length],['Confirmadas',confirmadas],['Pendientes',visibles.length-confirmadas]]){
+    const tarjeta=agregar(stats,'div','','stat');
+    agregar(tarjeta,'b',total);
+    agregar(tarjeta,'span',nombre);
+  }
+  if(!visibles.length) agregar(lista,'p','No hay citas para esta fecha y zona.','muted');
+  for(const zona of zonas){
+    const grupo=visibles.filter(c=>c.zona===zona).sort((a,b)=>a.hora.localeCompare(b.hora));
+    if(!grupo.length) continue;
+    const bloque=agregar(lista,'section','','zone');
+    agregar(bloque,'h3',zona+' · '+grupo.length);
+    for(const cita of grupo){
+      const fila=agregar(bloque,'div','','row');
+      agregar(fila,'strong',cita.hora);
+      const detalles=agregar(fila,'div','');
+      agregar(detalles,'strong',cita.servicio);
+      agregar(detalles,'small',cita.cliente+' · '+cita.barrio);
+      const estado=agregar(fila,'div','');
+      agregar(estado,'span',cita.confirmada?'Confirmada':'Pendiente',cita.confirmada?'badge':'badge pending');
+      const acciones=agregar(fila,'div','','actions');
+      agregar(acciones,'button',cita.confirmada?'Ver confirmación':'Confirmar').onclick=()=>{
+        if(!cita.confirmada){cita.confirmada=true;guardar();render();}
+        mostrarMensaje(cita,false);
+      };
+      if(cita.confirmada) agregar(acciones,'button','Recordatorio').onclick=()=>mostrarMensaje(cita,true);
+    }
+  }
+}
+for(const zona of zonas) for(const id of ['zona','zonaAlta']) agregar(el(id),'option',zona).value=zona;
+el('fecha').value=hoy;
+el('fecha').onchange=el('zona').onchange=render;
+el('manana').onclick=()=>{el('fecha').value=manana;render();};
+el('nuevo').onclick=()=>{
+  el('form').reset();
+  el('form').elements.fecha.value=el('fecha').value||hoy;
+  if(el('zona').value) el('zonaAlta').value=el('zona').value;
+  el('alta').showModal();
+};
+el('cancelar').onclick=()=>el('alta').close();
+el('cerrar').onclick=()=>el('mensaje').close();
+el('form').onsubmit=evento=>{
+  evento.preventDefault();
+  const cita=Object.fromEntries(new FormData(evento.currentTarget));
+  for(const campo of ['cliente','barrio']){
+    cita[campo]=cita[campo].trim();
+    if(!cita[campo]){evento.currentTarget.elements[campo].focus();return;}
+  }
+  citas.push({...cita,confirmada:false});
+  el('feedback').textContent='Cita agregada.';
+  guardar();
+  el('fecha').value=cita.fecha;
+  if(el('zona').value&&el('zona').value!==cita.zona) el('zona').value=cita.zona;
+  el('alta').close();
+  render();
+};
+el('copiar').onclick=async()=>{
+  try{await navigator.clipboard.writeText(el('texto').value);el('copiaEstado').textContent='Mensaje copiado.';}
+  catch{el('texto').select();el('copiaEstado').textContent='Texto seleccionado. Usá Ctrl+C para copiar.';}
+};
+render();
+</script></html>
