@@ -15,7 +15,7 @@ const files = new Map([
   ['/admin.html', ['admin.html','text/html; charset=utf-8']],
   ['/servicios.js', ['servicios.js','text/javascript; charset=utf-8']],
   ['/assets/portada-facebook.png', ['assets/portada-facebook.png','image/png']],
-  ['/assets/auto-cabecera.png', ['assets/auto-cabecera.png','image/png']],
+  ['/assets/auto-cabecera-transparente.png', ['assets/auto-cabecera-transparente.png','image/png']],
   ['/assets/bienvenido-noviembre.jpg', ['assets/bienvenido-noviembre.jpg','image/jpeg']],
   ['/assets/promocion-lunes.jpg', ['assets/promocion-lunes.jpg','image/jpeg']],
   ['/assets/black-weekend.jpg', ['assets/black-weekend.jpg','image/jpeg']]
